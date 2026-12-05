@@ -88,3 +88,4 @@ final class MidimixExtensionContractTest {
         assertThrows(IllegalArgumentException.class,
                 () -> new SendAllDetector(new int[]{128}, 100L));
     }
+}
