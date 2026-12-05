@@ -45,7 +45,7 @@ public final class MidimixExtensionDefinition extends ControllerExtensionDefinit
     @Override
     public int getRequiredAPIVersion() {
         // Keep the API floor aligned with the API contract used by this driver.
-        return 10;
+        return 17;
     }
 
     @Override

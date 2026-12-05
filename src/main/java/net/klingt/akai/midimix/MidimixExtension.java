@@ -41,6 +41,8 @@ public final class MidimixExtension extends ControllerExtension {
     static final int[] REC_ARM = new int[]{3, 6, 9, 12, 15, 18, 21, 24};
     static final int BANK_LEFT = 25;
     static final int BANK_RIGHT = 26;
+    static final double SEND_ALL_BUTTON_X = 214.0;
+    static final double SEND_ALL_BUTTON_Y = 25.0;
 
     private HardwareSurface hardwareSurface;
 
@@ -59,21 +61,6 @@ public final class MidimixExtension extends ControllerExtension {
                 .createCursorTrack("cursor", "midimix-cursor", 0, 0, true)
                 .createCursorDevice()
                 .createCursorRemoteControlsPage(8);
-
-        final int[] sendAllCcMap = IntStream.concat(
-                IntStream.concat(IntStream.of(KNOBS[0]), IntStream.of(KNOBS[1])),
-                IntStream.concat(IntStream.of(KNOBS[2]),
-                        IntStream.concat(IntStream.of(FADERS), IntStream.of(MASTER_FADER))))
-                .toArray();
-        final SendAllDetector sendAllDetector = new SendAllDetector(sendAllCcMap, 150_000_000L);
-        // Send All has no dedicated MIDI note: the MIDImix retransmits every
-        // knob/fader CC in one burst. Require the complete 33-CC snapshot so
-        // ordinary knob moves and the Solo modifier cannot page accidentally.
-        midiIn.setMidiCallback((status, data1, data2) -> {
-            if (sendAllDetector.accept(status, data1, System.nanoTime())) {
-                remoteControlsPage.selectNextPage(true);
-            }
-        });
 
         hardwareSurface = host.createHardwareSurface();
         hardwareSurface.setPhysicalSize(237, 198);
@@ -176,6 +163,13 @@ public final class MidimixExtension extends ControllerExtension {
             recArmButton.pressedAction().setBinding(track.arm().toggleAction());
         });
 
+        // Send All retransmits the current hardware positions as normal CCs.
+        // Do not intercept or synthesize MIDI: the 33 existing absolute matchers
+        // apply the snapshot through the same bindings as ordinary knob/fader moves.
+        final HardwareButton sendAllButton = hardwareSurface.createHardwareButton("SEND-ALL_BUTTON");
+        sendAllButton.setLabel("SEND ALL");
+        sendAllButton.setBounds(SEND_ALL_BUTTON_X, SEND_ALL_BUTTON_Y, 10.0, 5.0);
+
         final OnOffHardwareLight bankLeftLight = hardwareSurface.createOnOffHardwareLight("BANK-LEFT_LIGHT");
         bankLeftLight.setOnColor(yellow);
         trackBank.canScrollBackwards().markInterested();
@@ -202,8 +196,8 @@ public final class MidimixExtension extends ControllerExtension {
         bankRightButton.pressedAction().setActionMatcher(midiIn.createNoteOnActionMatcher(0, BANK_RIGHT));
         bankRightButton.pressedAction().setBinding(trackBank.scrollPageForwardsAction());
 
-        // Solo remains a hardware-side modifier. Send All is detected above
-        // from the complete CC snapshot and advances the remote page cyclically.
+        // Solo remains a hardware-side modifier. Send All is a physical
+        // surface element whose CC snapshot flows through the normal matchers.
         host.showPopupNotification("Akai MIDImix initialized");
     }
 
