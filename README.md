@@ -11,7 +11,7 @@ Extension Java pour le contrôleur Akai MIDImix, développée à partir du mappi
 - Entrées/sorties MIDI : un port MIDI In et un port MIDI Out.
 - Version de cette révision : **1.0.5**.
 
-L'API 17 n'est pas déclarée comme exigence. Le dépôt ne contient pas de preuve que Bitwig Studio 4.3.10 impose cette API ; augmenter arbitrairement le minimum risquerait de bloquer le chargement. Le chargement effectif doit être confirmé dans Bitwig 4.3.10.
+L'extension est compilée contre l'API 17 et déclare l'API 17 comme minimum requis. La compilation confirme la disponibilité des contrats API utilisés ; le chargement effectif doit néanmoins être confirmé dans Bitwig Studio 4.3.10 sur la machine cible.
 
 ## Mapping matériel
 
@@ -28,7 +28,7 @@ L'API 17 n'est pas déclarée comme exigence. Le dépôt ne contient pas de preu
 
 **Compromis de mapping :** la rangée supérieure reste exclusivement affectée aux Remote Controls comme demandé. La rangée centrale conserve Send 1 et la rangée inférieure est affectée au Pan ; Send 2 n'a donc plus de commande physique dédiée. Le MIDImix ne fournit que 24 encodeurs et aucun encodeur supplémentaire libre.
 
-Solo reste un modificateur matériel de la couche Mute/Solo. Send All retransmet les valeurs CC courantes des 24 encodeurs et des 9 faders. L'extension déclare le bouton physique sur la surface matérielle Bitwig, sans lui attribuer une action MIDI supplémentaire ni intercepter les messages ; les 33 valeurs sont traitées par les mêmes liaisons absolues que les mouvements normaux. Pour reproduire le comportement de reprise d'Ableton Live, régler le mode de reprise des contrôleurs Bitwig sur **Immediate** : la rafale synchronise les paramètres logiciels avec les positions physiques. Send All ne change pas la page Remote Controls. Les mouvements rapides et répétitifs restent traités normalement, sans temporisation ni filtre logiciel.
+Solo reste un modificateur matériel de la couche Mute/Solo. Sur le MIDImix, Send All retransmet l'état courant des 24 encodeurs et des 9 faders sous forme de messages CC. L'extension ne cherche pas à détecter cette rafale, ne la transforme pas en changement de page et ne crée pas de faux bouton logiciel : chaque CC est traité par le matcher absolu déjà associé au contrôle physique correspondant. Le résultat attendu est la resynchronisation des paramètres Bitwig sur les positions physiques, comme dans Ableton Live. Régler le mode de reprise des contrôleurs Bitwig sur **Immediate** pour appliquer immédiatement les valeurs reçues. Les mouvements rapides et répétitifs restent traités normalement ; aucun filtre temporel ou heuristique de rafale ne peut détourner les événements vers Remote Controls.
 
 ## Build et validation
 
