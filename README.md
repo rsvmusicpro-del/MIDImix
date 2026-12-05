@@ -39,3 +39,6 @@ La compilation seule ne valide pas le fonctionnement physique : tester l'entrée
 ## Attribution et licence
 
 Le mapping est dérivé du travail de klingt.net. Voir LICENSE pour les conditions de redistribution.
+
+
+Build status : le workflow GitHub Actions publie le fichier .bwextension sous forme d'artefact à chaque exécution réussie.
