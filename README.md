@@ -2,43 +2,45 @@
 
 Extension Java pour le contrôleur Akai MIDImix, développée à partir du mapping MIDImix de [klingtnet/bitwig-extensions](https://github.com/klingtnet/bitwig-extensions).
 
-## État de compatibilité
+## Compatibilité et contrat d'exécution
 
-- Cible de compilation : bytecode Java 12 (build exécutée avec Temurin 17).
-- Bibliothèque de compilation : Bitwig Extension API **11**.
-- API minimale déclarée à l'hôte : **10** (conservée volontairement pour la compatibilité ascendante).
 - Hôte visé : Bitwig Studio 4.3.10 sur macOS.
+- API de compilation : Bitwig Extension API **11**.
+- API minimale déclarée à Bitwig : **10**.
+- Bytecode Java : **12** (classe majeure 56), compilation avec Temurin Java 17.
+- Entrées/sorties MIDI : un port MIDI In et un port MIDI Out.
+- Version de cette révision : **1.0.1**.
 
-**API 17 n'est pas déclarée comme exigence de chargement.** Le code source d'origine compile contre l'API 11 et demande à l'hôte une API minimale 10. Il n'y a pas de raison technique démontrée d'élever ce minimum à 17 ; cela risquerait de rendre l'extension inutilisable sur un hôte plus ancien. La compatibilité réelle doit être confirmée par le chargement dans Bitwig 4.3.10.
+L'API 17 n'est pas déclarée comme exigence. Le dépôt ne contient pas de preuve que Bitwig Studio 4.3.10 impose cette API ; augmenter arbitrairement le minimum risquerait de bloquer le chargement. Le chargement effectif doit être confirmé dans Bitwig 4.3.10.
 
-## Mapping
+## Mapping matériel
 
 - 8 faders : volume des pistes 1–8 de la banque active.
 - Fader droit : volume Master.
-- Boutons Mute, Solo et Rec Arm : bascule de l'état de la piste.
 - Rangée supérieure de potentiomètres : 8 paramètres Remote Controls du périphérique sélectionné.
-- Deux rangées inférieures : Sends 1 et 2 de chaque piste.
-- Bank Left / Bank Right : déplacement par pages de 8 pistes.
-- LEDs Mute / Solo / Rec Arm et navigation : reflètent les états suivis par Bitwig.
+- Deux rangées inférieures : Sends 1 et 2 des huit pistes.
+- Boutons Mute : bascule Mute.
+- Maintenir le bouton physique Solo et appuyer sur Mute : bascule Solo. Les deux couches logicielles partagent volontairement la position physique des boutons Mute.
+- Boutons Rec Arm : bascule d'armement.
+- Bank Left / Bank Right : déplacement par pages de huit pistes.
+- LEDs : Mute/Solo jaunes, Rec Arm rouge, navigation jaune ; retour MIDI allumé = Note On vélocité 127, éteint = vélocité 0.
 
-### Améliorations LED
+Les boutons physiques Solo et Send All sont gérés par le MIDImix lui-même : Solo modifie la couche des boutons Mute ; Send All retransmet les valeurs CC courantes. Ils ne nécessitent donc pas de commande Bitwig supplémentaire. Les mouvements de potentiomètres et de faders restent des valeurs absolues MIDI ; aucun traitement logiciel de répétition ou de temporisation ne doit bloquer les mouvements rapides légitimes.
 
-Les callbacks de retour matériel émettent une vélocité MIDI 127 pour l'état allumé et 0 pour l'état éteint (au lieu de 1/0), afin d'assurer une commande LED plus franche sur les contrôleurs qui interprètent la vélocité comme luminosité. Mute/Solo restent jaunes, Rec Arm rouge, et les témoins de banque suivent la disponibilité du défilement.
+## Build et validation
 
-## Build macOS via GitHub Actions
-
-Chaque push sur main ou work/**, chaque pull request et chaque lancement manuel déclenche une compilation sur un runner macOS 14 avec Java 17.
+Le workflow GitHub Actions utilise un runner macOS 14 et Temurin Java 17. Il exécute `mvn clean verify`, vérifie l'intégrité ZIP/JAR, le fournisseur de service, les classes attendues, l'absence de classes Bitwig embarquées et la version du bytecode, puis publie l'extension et son SHA-256.
 
 1. Ouvrir l'onglet Actions du dépôt.
-2. Ouvrir le dernier workflow « Build MIDImix extension ».
-3. Télécharger l'artefact « MIDImix-bwextension-macos-build ».
-4. Copier MIDImix.bwextension dans ~/Documents/Bitwig Studio/Extensions/ (créer le dossier si nécessaire), puis redémarrer Bitwig.
+2. Télécharger l'artefact `MIDImix-bwextension-macos-build`.
+3. Vérifier le fichier avec `shasum -a 256 -c SHA256SUMS.txt` (depuis le dossier contenant l'extension, en adaptant le chemin si nécessaire).
+4. Copier `MIDImix.bwextension` dans `~/Documents/Bitwig Studio/Extensions/`.
+5. Redémarrer Bitwig Studio et ajouter Akai MIDImix dans les paramètres contrôleurs si l'auto-détection ne le trouve pas.
 
-La compilation seule ne valide pas le fonctionnement physique : tester l'entrée/sortie MIDI, les LED et les contrôles sur le MIDImix réel est nécessaire.
+## Vérification matérielle encore requise
+
+La CI valide le build et la structure du paquet, pas le matériel physique. Sur le MIDImix réel, vérifier les ports nommés `MIDI Mix`, les 24 potentiomètres, les 9 faders, les trois rangées de boutons, le maintien Solo, les deux banques, ainsi que l'allumage/extinction des LEDs. Tester également une reconnexion USB et des pressions rapides répétées. La CI seule ne peut pas certifier ces essais.
 
 ## Attribution et licence
 
-Le mapping est dérivé du travail de klingt.net. Voir LICENSE pour les conditions de redistribution.
-
-
-Build status : le workflow GitHub Actions publie le fichier .bwextension sous forme d'artefact à chaque exécution réussie.
+Le mapping est dérivé du travail de klingt.net. Voir [LICENSE](LICENSE) pour les conditions de redistribution.
