@@ -1,14 +1,17 @@
 name: Build MIDImix extension
+
 on:
   push:
-    branches: [main, 'work/**']
+    branches: [main, 'work/**', 'hardening/**']
   pull_request:
   workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: macos-14
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -16,16 +19,31 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: maven
-      - name: Build extension
-        run: mvn --batch-mode --no-transfer-progress clean install
-      - name: Verify extension package
+
+      - name: Build and verify
         run: |
+          set -euo pipefail
+          mvn --batch-mode --no-transfer-progress clean verify
           test -s target/MIDImix.bwextension
-          jar tf target/MIDImix.bwextension | grep -q 'META-INF/services/com.bitwig.extension.ExtensionDefinition'
-          jar tf target/MIDImix.bwextension | grep -q 'net/klingt/akai/midimix/MidimixExtension.class'
-      - uses: actions/upload-artifact@v4
+          unzip -t target/MIDImix.bwextension
+          jar tf target/MIDImix.bwextension > target/package-contents.txt
+          grep -Fxq 'META-INF/services/com.bitwig.extension.ExtensionDefinition' target/package-contents.txt
+          grep -Fxq 'net/klingt/akai/midimix/MidimixExtension.class' target/package-contents.txt
+          grep -Fxq 'net/klingt/akai/midimix/MidimixExtensionDefinition.class' target/package-contents.txt
+          ! grep -q '^com/bitwig/extension/' target/package-contents.txt
+          test "$(grep -c '^META-INF/services/com.bitwig.extension.ExtensionDefinition$' target/package-contents.txt)" -eq 1
+          SERVICE="$(unzip -p target/MIDImix.bwextension META-INF/services/com.bitwig.extension.ExtensionDefinition | tr -d '\r\n')"
+          test "$SERVICE" = 'net.klingt.akai.midimix.MidimixExtensionDefinition'
+          CLASS_VERSION="$(javap -verbose -classpath target/MIDImix.bwextension net.klingt.akai.midimix.MidimixExtension | awk '/major version/ {print $3; exit}')"
+          test "$CLASS_VERSION" = '56'
+          shasum -a 256 target/MIDImix.bwextension > target/SHA256SUMS.txt
+
+      - name: Upload installable extension
+        uses: actions/upload-artifact@v4
         with:
           name: MIDImix-bwextension-macos-build
-          path: target/MIDImix.bwextension
+          path: |
+            target/MIDImix.bwextension
+            target/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 30
