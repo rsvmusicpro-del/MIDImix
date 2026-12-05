@@ -54,7 +54,7 @@ public final class MidimixExtension extends ControllerExtension {
         final MidiIn midiIn = host.getMidiInPort(0);
         final MidiOut midiOut = host.getMidiOutPort(0);
         final Track masterTrack = host.createMasterTrack(0);
-        final TrackBank trackBank = host.createMainTrackBank(8, 2, 0);
+        final TrackBank trackBank = host.createMainTrackBank(8, 1, 0);
         final CursorRemoteControlsPage remoteControlsPage = host
                 .createCursorTrack("cursor", "midimix-cursor", 0, 0, true)
                 .createCursorDevice()
@@ -77,10 +77,19 @@ public final class MidimixExtension extends ControllerExtension {
                 knob.setAdjustValueMatcher(midiIn.createAbsoluteCCValueMatcher(0, KNOBS[row][col]));
 
                 if (row == 0) {
+                    // Keep the entire first row dedicated to device Remote Controls.
                     knob.setBinding(remoteControlsPage.getParameter(col).value());
                 } else {
-                    final Send send = trackBank.getItemAt(col).sendBank().getItemAt(row - 1);
-                    knob.setBinding(send.value());
+                    final Track track = trackBank.getItemAt(col);
+                    if (row == 1) {
+                        // Middle row: first send, matching the conventional Live mixer role.
+                        final Send send = track.sendBank().getItemAt(0);
+                        knob.setBinding(send.value());
+                    } else {
+                        // Bottom row: pan, adding the useful mixer function without
+                        // displacing the dedicated Remote Controls row.
+                        knob.setBinding(track.pan());
+                    }
                 }
             });
         });
