@@ -1,14 +1,65 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
-  <groupId>net.klingt.midimix</groupId><artifactId>midimix-bitwig-extension</artifactId><version>1.0.0</version><packaging>jar</packaging>
+
+  <groupId>net.klingt.midimix</groupId>
+  <artifactId>midimix-bitwig-extension</artifactId>
+  <version>1.0.1</version>
+  <packaging>jar</packaging>
   <name>Akai MIDImix for Bitwig Studio</name>
-  <properties><project.build.sourceEncoding>UTF-8</project.build.sourceEncoding><maven.compiler.source>12</maven.compiler.source><maven.compiler.target>12</maven.compiler.target></properties>
-  <repositories><repository><id>bitwig</id><url>https://maven.bitwig.com</url></repository></repositories>
-  <dependencies><dependency><groupId>com.bitwig</groupId><artifactId>extension-api</artifactId><version>11</version></dependency></dependencies>
-  <build><plugins>
-    <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId><version>3.13.0</version><configuration><release>12</release><encoding>UTF-8</encoding></configuration></plugin>
-    <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-shade-plugin</artifactId><version>3.6.0</version><executions><execution><phase>package</phase><goals><goal>shade</goal></goals><configuration><artifactSet><excludes><exclude>com.bitwig:extension-api</exclude></excludes></artifactSet></configuration></execution></executions></plugin>
-    <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-antrun-plugin</artifactId><version>3.1.0</version><executions><execution><id>rename-extension</id><phase>install</phase><goals><goal>run</goal></goals><configuration><target><copy file="${project.build.directory}/${project.build.finalName}.jar" tofile="${project.build.directory}/MIDImix.bwextension"/></target></configuration></execution></executions></plugin>
-  </plugins></build>
+
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <maven.compiler.release>12</maven.compiler.release>
+  </properties>
+
+  <repositories>
+    <repository>
+      <id>bitwig</id>
+      <url>https://maven.bitwig.com</url>
+    </repository>
+  </repositories>
+
+  <dependencies>
+    <dependency>
+      <groupId>com.bitwig</groupId>
+      <artifactId>extension-api</artifactId>
+      <version>11</version>
+      <scope>provided</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.13.0</version>
+        <configuration>
+          <release>12</release>
+          <encoding>UTF-8</encoding>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-antrun-plugin</artifactId>
+        <version>3.1.0</version>
+        <executions>
+          <execution>
+            <id>create-bitwig-extension-package</id>
+            <phase>package</phase>
+            <goals>
+              <goal>run</goal>
+            </goals>
+            <configuration>
+              <target>
+                <copy file="${project.build.directory}/${project.build.finalName}.jar"
+                      tofile="${project.build.directory}/MIDImix.bwextension"/>
+              </target>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
 </project>
