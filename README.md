@@ -33,7 +33,7 @@ Le workflow GitHub Actions utilise un runner macOS 14 et Temurin Java 17. Il ex�
 
 1. Ouvrir l'onglet Actions du dépôt.
 2. Télécharger l'artefact `MIDImix-bwextension-macos-build`.
-3. Vérifier le fichier avec `shasum -a 256 -c SHA256SUMS.txt` (depuis le dossier contenant l'extension, en adaptant le chemin si nécessaire).
+3. Vérifier le fichier avec `shasum -a 256 -c SHA256SUMS.txt` depuis le dossier contenant l'extension.
 4. Copier `MIDImix.bwextension` dans `~/Documents/Bitwig Studio/Extensions/`.
 5. Redémarrer Bitwig Studio et ajouter Akai MIDImix dans les paramètres contrôleurs si l'auto-détection ne le trouve pas.
 
