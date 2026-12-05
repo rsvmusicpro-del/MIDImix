@@ -3,7 +3,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>net.klingt.midimix</groupId>
   <artifactId>midimix-bitwig-extension</artifactId>
-  <version>1.0.3</version>
+  <version>1.0.5</version>
   <packaging>jar</packaging>
   <name>Akai MIDImix for Bitwig Studio</name>
   <properties>
@@ -16,7 +16,7 @@
   </repositories>
   <dependencies>
     <dependency>
-      <groupId>com.bitwig</groupId><artifactId>extension-api</artifactId><version>11</version><scope>provided</scope>
+      <groupId>com.bitwig</groupId><artifactId>extension-api</artifactId><version>17</version><scope>provided</scope>
     </dependency>
     <dependency>
       <groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><version>${junit.version}</version><scope>test</scope>

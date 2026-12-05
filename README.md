@@ -5,13 +5,13 @@ Extension Java pour le contrôleur Akai MIDImix, développée à partir du mappi
 ## Compatibilité et contrat d'exécution
 
 - Hôte visé : Bitwig Studio 4.3.10 sur macOS.
-- API de compilation : Bitwig Extension API **11**.
-- API minimale déclarée à Bitwig : **10**.
+- API de compilation : Bitwig Extension API **17**.
+- API minimale déclarée à Bitwig : **17**.
 - Bytecode Java : **12** (classe majeure 56), compilation avec Temurin Java 17.
 - Entrées/sorties MIDI : un port MIDI In et un port MIDI Out.
-- Version de cette révision : **1.0.3**.
+- Version de cette révision : **1.0.5**.
 
-L'API 17 n'est pas déclarée comme exigence. Le dépôt ne contient pas de preuve que Bitwig Studio 4.3.10 impose cette API ; augmenter arbitrairement le minimum risquerait de bloquer le chargement. Le chargement effectif doit être confirmé dans Bitwig 4.3.10.
+L'extension est compilée contre l'API 17 et déclare l'API 17 comme minimum requis. La compilation confirme la disponibilité des contrats API utilisés ; le chargement effectif doit néanmoins être confirmé dans Bitwig Studio 4.3.10 sur la machine cible.
 
 ## Mapping matériel
 
@@ -28,7 +28,7 @@ L'API 17 n'est pas déclarée comme exigence. Le dépôt ne contient pas de preu
 
 **Compromis de mapping :** la rangée supérieure reste exclusivement affectée aux Remote Controls comme demandé. La rangée centrale conserve Send 1 et la rangée inférieure est affectée au Pan ; Send 2 n'a donc plus de commande physique dédiée. Le MIDImix ne fournit que 24 encodeurs et aucun encodeur supplémentaire libre.
 
-Les boutons physiques Solo et Send All sont gérés par le MIDImix lui-même : Solo modifie la couche des boutons Mute ; Send All retransmet les valeurs CC courantes. Ils ne nécessitent donc pas de commande Bitwig supplémentaire. Les mouvements de potentiomètres et de faders restent des valeurs absolues MIDI ; aucun traitement logiciel de répétition ou de temporisation ne doit bloquer les mouvements rapides légitimes.
+Solo reste un modificateur matériel de la couche Mute/Solo. Sur le MIDImix, Send All retransmet l'état courant des 24 encodeurs et des 9 faders sous forme de messages CC. L'extension ne cherche pas à détecter cette rafale, ne la transforme pas en changement de page et ne crée pas de faux bouton logiciel : chaque CC est traité par le matcher absolu déjà associé au contrôle physique correspondant. Le résultat attendu est la resynchronisation des paramètres Bitwig sur les positions physiques, comme dans Ableton Live. Régler le mode de reprise des contrôleurs Bitwig sur **Immediate** pour appliquer immédiatement les valeurs reçues. Les mouvements rapides et répétitifs restent traités normalement ; aucun filtre temporel ou heuristique de rafale ne peut détourner les événements vers Remote Controls.
 
 ## Build et validation
 

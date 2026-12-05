@@ -187,9 +187,8 @@ public final class MidimixExtension extends ControllerExtension {
         bankRightButton.pressedAction().setActionMatcher(midiIn.createNoteOnActionMatcher(0, BANK_RIGHT));
         bankRightButton.pressedAction().setBinding(trackBank.scrollPageForwardsAction());
 
-        // The physical Solo modifier and Send All button are handled by the
-        // controller itself. Neither emits a host command that Bitwig needs
-        // to bind; Send All simply retransmits the current CC values.
+        // Solo remains a hardware-side modifier. Send All CC snapshots flow
+        // through the normal absolute matchers; no synthetic button event is needed.
         host.showPopupNotification("Akai MIDImix initialized");
     }
 
