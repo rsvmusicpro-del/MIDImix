@@ -9,26 +9,44 @@ Extension Java pour le contrôleur Akai MIDImix, développée à partir du mappi
 - API minimale déclarée à Bitwig : **10**.
 - Bytecode Java : **12** (classe majeure 56), compilation avec Temurin Java 17.
 - Entrées/sorties MIDI : un port MIDI In et un port MIDI Out.
-- Version de cette révision : **1.0.3**.
+- Version de cette révision : **1.0.4**.
 
-L'API 17 n'est pas déclarée comme exigence. Le dépôt ne contient pas de preuve que Bitwig Studio 4.3.10 impose cette API ; augmenter arbitrairement le minimum risquerait de bloquer le chargement. Le chargement effectif doit être confirmé dans Bitwig 4.3.10.
+L'API 17 n'est pas déclarée comme exigence. Le projet utilise les contrats API 11 et ne doit pas relever son minimum sans preuve de compatibilité avec Bitwig Studio 4.3.10. Le chargement effectif doit être confirmé dans Bitwig 4.3.10.
 
-## Mapping matériel
+## Fonctions MIDImix dans Ableton Live 10
 
-- 8 faders : volume des pistes 1–8 de la banque active.
-- Fader droit : volume Master.
-- Rangée supérieure de potentiomètres : 8 paramètres Remote Controls du périphérique sélectionné (conservée dédiée).
-- Rangée centrale : Send 1 des huit pistes.
-- Rangée inférieure : panoramique (Pan) des huit pistes.
-- Boutons Mute : bascule Mute.
-- Maintenir le bouton physique Solo et appuyer sur Mute : bascule Solo. Les deux couches logicielles partagent volontairement la position physique des boutons Mute.
-- Boutons Rec Arm : bascule d'armement.
-- Bank Left / Bank Right : déplacement par pages de huit pistes.
-- LEDs : Mute/Solo jaunes, Rec Arm rouge, navigation jaune ; retour MIDI allumé = Note On vélocité 127, éteint = vélocité 0.
+Le script de surface de contrôle MIDImix exploite les commandes physiques suivantes :
 
-**Compromis de mapping :** la rangée supérieure reste exclusivement affectée aux Remote Controls comme demandé. La rangée centrale conserve Send 1 et la rangée inférieure est affectée au Pan ; Send 2 n'a donc plus de commande physique dédiée. Le MIDImix ne fournit que 24 encodeurs et aucun encodeur supplémentaire libre.
+- 8 faders de pistes et 1 fader Master.
+- 24 encodeurs répartis en trois rangées, affectables aux paramètres de mixage (notamment les Sends).
+- 8 boutons Mute ; maintenir Solo puis appuyer sur Mute active le Solo de la piste correspondante.
+- 8 boutons Rec Arm.
+- Bank Left / Bank Right : déplacement du groupe de huit pistes.
+- Send All : retransmission par le contrôleur des valeurs MIDI courantes des encodeurs et faders.
+- Retour lumineux des boutons Mute et Rec Arm.
 
-Les boutons physiques Solo et Send All sont gérés par le MIDImix lui-même : Solo modifie la couche des boutons Mute ; Send All retransmet les valeurs CC courantes. Ils ne nécessitent donc pas de commande Bitwig supplémentaire. Les mouvements de potentiomètres et de faders restent des valeurs absolues MIDI ; aucun traitement logiciel de répétition ou de temporisation ne doit bloquer les mouvements rapides légitimes.
+## Mapping retenu dans cette extension
+
+| Commande physique | Fonction Bitwig |
+| --- | --- |
+| Rangée supérieure de 8 encodeurs | 8 Remote Controls du périphérique sélectionné — rangée réservée |
+| Rangée centrale de 8 encodeurs | Send 1 des huit pistes |
+| Rangée inférieure de 8 encodeurs | Pan des huit pistes |
+| 8 faders de canal | Volume des pistes 1–8 de la banque active |
+| Fader Master | Volume Master |
+| Mute | Bascule Mute |
+| Solo + Mute | Bascule Solo |
+| Rec Arm | Bascule d'armement |
+| Bank Left / Bank Right | Déplacement par pages de huit pistes |
+| Send All | Retransmission MIDI gérée par le contrôleur ; aucune commande Bitwig dédiée |
+
+**Comparaison et limite matérielle :** les fonctions Mute, Solo, Rec Arm, volume des pistes, Master et navigation sont conservées. La rangée Remote Controls est prioritaire et reste dédiée. Send 1 et Pan occupent les deux rangées restantes ; Send 2/3 ne disposent donc plus d'encodeur dédié. Il n'existe aucun contrôle physique libre permettant d'ajouter ces fonctions sans supprimer une fonction existante ou créer un conflit. Solo et Send All sont traités directement par le contrôleur et ne génèrent pas de commande hôte distincte.
+
+Les mouvements des potentiomètres et des faders sont des valeurs MIDI absolues. Aucun filtrage temporel, anti-répétition ou temporisation logicielle ne doit bloquer les mouvements rapides légitimes.
+
+## Contrats MIDI et stabilité
+
+Les tests de contrat vérifient les affectations CC et Notes d'usine, leur unicité, leur plage MIDI 7 bits, les dimensions matérielles et la réservation de la rangée supérieure aux Remote Controls. Les boutons Mute/Solo sont deux couches MIDI logicielles de la même position physique ; leurs notes restent distinctes.
 
 ## Build et validation
 
@@ -46,4 +64,4 @@ La CI valide le build et la structure du paquet, pas le matériel physique. Sur 
 
 ## Attribution et licence
 
-Le mapping est dérivé du travail de klingt.net. Voir [LICENSE](LICENSE) pour les conditions de redistribution.
+Le mapping est dérivé du travail de klinkt.net. Voir [LICENSE](LICENSE) pour les conditions de redistribution.
