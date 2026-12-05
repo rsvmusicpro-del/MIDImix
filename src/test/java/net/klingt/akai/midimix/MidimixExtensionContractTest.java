@@ -53,3 +53,38 @@ final class MidimixExtensionContractTest {
         assertEquals(8, MidimixExtension.REC_ARM.length);
     }
 }
+
+
+    @Test
+    void sendAllDetectorRequiresCompleteRapidCcSnapshot() {
+        final int[] controls = IntStream.concat(
+                Arrays.stream(MidimixExtension.KNOBS).flatMapToInt(Arrays::stream),
+                IntStream.concat(Arrays.stream(MidimixExtension.FADERS),
+                        IntStream.of(MidimixExtension.MASTER_FADER))).toArray();
+        final SendAllDetector detector = new SendAllDetector(controls, 150_000_000L);
+        for (int i = 0; i < controls.length - 1; i++) {
+            assertFalse(detector.accept(0xB0, controls[i], i * 1_000_000L));
+        }
+        assertTrue(detector.accept(0xB0, controls[controls.length - 1],
+                (controls.length - 1) * 1_000_000L));
+        assertFalse(detector.accept(0xB0, controls[0], 40_000_000L),
+                "A single post-trigger CC must not retrigger page navigation");
+    }
+
+    @Test
+    void sendAllDetectorRejectsPartialSlowOrWrongChannelInput() {
+        final SendAllDetector detector = new SendAllDetector(new int[]{16, 20, 24}, 100L);
+        assertFalse(detector.accept(0xB1, 16, 0L));
+        assertFalse(detector.accept(0xB0, 16, 0L));
+        assertFalse(detector.accept(0xB0, 20, 101L),
+                "A burst outside the time window must restart");
+        assertFalse(detector.accept(0xB0, 24, 102L));
+    }
+
+    @Test
+    void sendAllDetectorRejectsInvalidOrDuplicateMaps() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new SendAllDetector(new int[]{16, 16}, 100L));
+        assertThrows(IllegalArgumentException.class,
+                () -> new SendAllDetector(new int[]{128}, 100L));
+    }

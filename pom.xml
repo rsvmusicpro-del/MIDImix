@@ -3,7 +3,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>net.klingt.midimix</groupId>
   <artifactId>midimix-bitwig-extension</artifactId>
-  <version>1.0.3</version>
+  <version>1.0.4</version>
   <packaging>jar</packaging>
   <name>Akai MIDImix for Bitwig Studio</name>
   <properties>

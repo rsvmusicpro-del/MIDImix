@@ -28,7 +28,7 @@ L'API 17 n'est pas déclarée comme exigence. Le dépôt ne contient pas de preu
 
 **Compromis de mapping :** la rangée supérieure reste exclusivement affectée aux Remote Controls comme demandé. La rangée centrale conserve Send 1 et la rangée inférieure est affectée au Pan ; Send 2 n'a donc plus de commande physique dédiée. Le MIDImix ne fournit que 24 encodeurs et aucun encodeur supplémentaire libre.
 
-Les boutons physiques Solo et Send All sont gérés par le MIDImix lui-même : Solo modifie la couche des boutons Mute ; Send All retransmet les valeurs CC courantes. Ils ne nécessitent donc pas de commande Bitwig supplémentaire. Les mouvements de potentiomètres et de faders restent des valeurs absolues MIDI ; aucun traitement logiciel de répétition ou de temporisation ne doit bloquer les mouvements rapides légitimes.
+Solo reste un modificateur matériel de la couche Mute/Solo. Send All ne transmet pas de note MIDI dédiée : l'extension reconnaît sa rafale complète de 33 CC (24 encodeurs + 9 faders) reçue en 150 ms maximum, puis avance d'une page de Remote Controls avec retour cyclique à la première. La première rangée reste dédiée aux huit Remote Controls. Les CC isolés et les autres canaux MIDI sont ignorés ; un balayage manuel exceptionnel des 33 commandes dans cette fenêtre est indiscernable du bouton Send All. Les mouvements de potentiomètres et de faders restent des valeurs absolues MIDI ; aucun traitement logiciel de répétition ou de temporisation ne doit bloquer les mouvements rapides légitimes.
 
 ## Build et validation
 
