@@ -36,7 +36,7 @@ jobs:
           test "$SERVICE" = 'net.klingt.akai.midimix.MidimixExtensionDefinition'
           CLASS_VERSION="$(javap -verbose -classpath target/MIDImix.bwextension net.klingt.akai.midimix.MidimixExtension | awk '/major version/ {print $3; exit}')"
           test "$CLASS_VERSION" = '56'
-          shasum -a 256 target/MIDImix.bwextension > target/SHA256SUMS.txt
+          (cd target && shasum -a 256 MIDImix.bwextension > SHA256SUMS.txt)
 
       - name: Upload installable extension
         uses: actions/upload-artifact@v4
