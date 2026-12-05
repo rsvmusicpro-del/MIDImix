@@ -41,8 +41,6 @@ public final class MidimixExtension extends ControllerExtension {
     static final int[] REC_ARM = new int[]{3, 6, 9, 12, 15, 18, 21, 24};
     static final int BANK_LEFT = 25;
     static final int BANK_RIGHT = 26;
-    static final double SEND_ALL_BUTTON_X = 214.0;
-    static final double SEND_ALL_BUTTON_Y = 25.0;
 
     private HardwareSurface hardwareSurface;
 
@@ -163,13 +161,6 @@ public final class MidimixExtension extends ControllerExtension {
             recArmButton.pressedAction().setBinding(track.arm().toggleAction());
         });
 
-        // Send All retransmits the current hardware positions as normal CCs.
-        // Do not intercept or synthesize MIDI: the 33 existing absolute matchers
-        // apply the snapshot through the same bindings as ordinary knob/fader moves.
-        final HardwareButton sendAllButton = hardwareSurface.createHardwareButton("SEND-ALL_BUTTON");
-        sendAllButton.setLabel("SEND ALL");
-        sendAllButton.setBounds(SEND_ALL_BUTTON_X, SEND_ALL_BUTTON_Y, 10.0, 5.0);
-
         final OnOffHardwareLight bankLeftLight = hardwareSurface.createOnOffHardwareLight("BANK-LEFT_LIGHT");
         bankLeftLight.setOnColor(yellow);
         trackBank.canScrollBackwards().markInterested();
@@ -196,8 +187,8 @@ public final class MidimixExtension extends ControllerExtension {
         bankRightButton.pressedAction().setActionMatcher(midiIn.createNoteOnActionMatcher(0, BANK_RIGHT));
         bankRightButton.pressedAction().setBinding(trackBank.scrollPageForwardsAction());
 
-        // Solo remains a hardware-side modifier. Send All is a physical
-        // surface element whose CC snapshot flows through the normal matchers.
+        // Solo remains a hardware-side modifier. Send All CC snapshots flow
+        // through the normal absolute matchers; no synthetic button event is needed.
         host.showPopupNotification("Akai MIDImix initialized");
     }
 
