@@ -42,7 +42,7 @@ Le workflow GitHub Actions utilise un runner macOS et Temurin Java 17. Il exécu
 
 ## Vérification matérielle encore requise
 
-La CI valide le build et la structure du paquet, pas le matériel physique. Sur le MIDImix réel, vérifier les ports nommés `MIDI Mix`, les 24 potentiomètres, les 9 faders, les trois rangées de boutons, le maintien Solo, les deux banques, ainsi que l'allumage/extinction des LEDs. Tester également une reconnexion USB et des pressions rapides répétées. La CI seule ne peut pas certifier ces essais.
+La CI valide le build et la structure du paquet, pas le matériel physique. Sur le MIDImix réel, vérifier les ports nommés `MIDI Mix`, les 24 potentiomètres (Remote Controls, Send 1 et Pan), les 9 faders, les trois rangées de boutons, le maintien Solo, les deux banques, ainsi que l'allumage/extinction des LEDs. Tester également une reconnexion USB et des pressions rapides répétées. La CI seule ne peut pas certifier ces essais.
 
 ## Attribution et licence
 
