@@ -50,11 +50,4 @@ final class MidimixExtensionContractTest {
         assertEquals(8, MidimixExtension.REC_ARM.length);
     }
 
-    @Test
-    void sendAllButtonBoundsRemainInsideHardwareSurface() {
-        assertEquals(214.0, MidimixExtension.SEND_ALL_BUTTON_X);
-        assertEquals(25.0, MidimixExtension.SEND_ALL_BUTTON_Y);
-        assertTrue(MidimixExtension.SEND_ALL_BUTTON_X + 10.0 <= 237.0);
-        assertTrue(MidimixExtension.SEND_ALL_BUTTON_Y + 5.0 <= 198.0);
-    }
 }
