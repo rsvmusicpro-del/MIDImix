@@ -9,7 +9,7 @@ Extension Java pour le contrôleur Akai MIDImix, développée à partir du mappi
 - API minimale déclarée à Bitwig : **10**.
 - Bytecode Java : **12** (classe majeure 56), compilation avec Temurin Java 17.
 - Entrées/sorties MIDI : un port MIDI In et un port MIDI Out.
-- Version de cette révision : **1.0.1**.
+- Version de cette révision : **1.0.2**.
 
 L'API 17 n'est pas déclarée comme exigence. Le dépôt ne contient pas de preuve que Bitwig Studio 4.3.10 impose cette API ; augmenter arbitrairement le minimum risquerait de bloquer le chargement. Le chargement effectif doit être confirmé dans Bitwig 4.3.10.
 
@@ -29,7 +29,7 @@ Les boutons physiques Solo et Send All sont gérés par le MIDImix lui-même : S
 
 ## Build et validation
 
-Le workflow GitHub Actions utilise un runner macOS 14 et Temurin Java 17. Il exécute `mvn clean verify`, vérifie l'intégrité ZIP/JAR, le fournisseur de service, les classes attendues, l'absence de classes Bitwig embarquées et la version du bytecode, puis publie l'extension et son SHA-256.
+Le workflow GitHub Actions utilise un runner macOS et Temurin Java 17. Il exécute `mvn clean verify` (tests JUnit des contrats MIDI inclus), vérifie l'intégrité ZIP/JAR, le fournisseur de service, les classes attendues, l'absence de classes Bitwig embarquées et la version du bytecode, puis publie l'extension et son SHA-256.
 
 1. Ouvrir l'onglet Actions du dépôt.
 2. Télécharger l'artefact `MIDImix-bwextension-macos-build`.
