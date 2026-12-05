@@ -20,7 +20,14 @@ import java.util.stream.IntStream;
 import static com.bitwig.extension.api.util.midi.ShortMidiMessage.NOTE_ON;
 import static java.lang.String.format;
 
-public class MidimixExtension extends ControllerExtension {
+/**
+ * Bitwig control surface for the factory MIDI map of the Akai MIDImix.
+ *
+ * The Mute/Solo virtual buttons intentionally share physical bounds: the
+ * MIDImix changes the note emitted by its Mute row while the physical Solo
+ * modifier is held. They are separate MIDI layers, not overlapping controls.
+ */
+public final class MidimixExtension extends ControllerExtension {
 
     static final int[][] KNOBS = new int[][]{
             {16, 20, 24, 28, 46, 50, 54, 58},
@@ -34,8 +41,8 @@ public class MidimixExtension extends ControllerExtension {
     static final int[] REC_ARM = new int[]{3, 6, 9, 12, 15, 18, 21, 24};
     static final int BANK_LEFT = 25;
     static final int BANK_RIGHT = 26;
-    static final int SOLO_MODE = 27;
-    HardwareSurface hardwareSurface;
+
+    private HardwareSurface hardwareSurface;
 
     protected MidimixExtension(final MidimixExtensionDefinition definition, final ControllerHost host) {
         super(definition, host);
@@ -44,137 +51,148 @@ public class MidimixExtension extends ControllerExtension {
     @Override
     public void init() {
         final ControllerHost host = getHost();
-
-        MidiIn midiIn = host.getMidiInPort(0);
-        MidiOut midiOut = host.getMidiOutPort(0);
-        Track masterTrack = host.createMasterTrack(0);
-        TrackBank trackBank = host.createMainTrackBank(8, 2, 0);
-        CursorRemoteControlsPage remoteControlsPage = host.createCursorTrack("cursor", "midimix-cursor", 0, 0, true).createCursorDevice().createCursorRemoteControlsPage(8);
+        final MidiIn midiIn = host.getMidiInPort(0);
+        final MidiOut midiOut = host.getMidiOutPort(0);
+        final Track masterTrack = host.createMasterTrack(0);
+        final TrackBank trackBank = host.createMainTrackBank(8, 2, 0);
+        final CursorRemoteControlsPage remoteControlsPage = host
+                .createCursorTrack("cursor", "midimix-cursor", 0, 0, true)
+                .createCursorDevice()
+                .createCursorRemoteControlsPage(8);
 
         hardwareSurface = host.createHardwareSurface();
         hardwareSurface.setPhysicalSize(237, 198);
-        // Hardware element positions are relative to top left corner of the element.
 
+        // Hardware element positions are relative to the top-left corner.
         IntStream.range(0, 3).forEach(row -> {
-            double yOff = 21.0;
-            double xOff = 12.0;
-            double xDist = 25.0;
-            double yDist = 32.0;
+            final double yOff = 21.0;
+            final double xOff = 12.0;
+            final double xDist = 25.0;
+            final double yDist = 32.0;
 
             IntStream.range(0, 8).forEach(col -> {
-                AbsoluteHardwareKnob knob = hardwareSurface.createAbsoluteHardwareKnob(format("KNOB_%d_%d", row, col));
+                final AbsoluteHardwareKnob knob = hardwareSurface.createAbsoluteHardwareKnob(
+                        format("KNOB_%d_%d", row, col));
                 knob.setBounds(xOff + col * xDist, yOff + row * yDist, 12.0, 12.0);
                 knob.setAdjustValueMatcher(midiIn.createAbsoluteCCValueMatcher(0, KNOBS[row][col]));
+
                 if (row == 0) {
                     knob.setBinding(remoteControlsPage.getParameter(col).value());
                 } else {
-                    Send send = trackBank.getItemAt(col).sendBank().getItemAt(row - 1);
+                    final Send send = trackBank.getItemAt(col).sendBank().getItemAt(row - 1);
                     knob.setBinding(send.value());
                 }
             });
         });
 
         IntStream.range(0, 8).forEach(idx -> {
-            HardwareSlider slider = hardwareSurface.createHardwareSlider(format("SLIDER_%d", idx));
+            final HardwareSlider slider = hardwareSurface.createHardwareSlider(format("SLIDER_%d", idx));
             slider.setLabel(Integer.toString(idx + 1));
             slider.setBounds(8.0 + idx * 25.0, 145.0, 20.0, 50.0);
             slider.setAdjustValueMatcher(midiIn.createAbsoluteCCValueMatcher(0, FADERS[idx]));
             slider.setBinding(trackBank.getItemAt(idx).volume());
         });
-        HardwareSlider masterSlider = hardwareSurface.createHardwareSlider("MASTER_SLIDER");
+
+        final HardwareSlider masterSlider = hardwareSurface.createHardwareSlider("MASTER_SLIDER");
         masterSlider.setLabel("MASTER");
-        masterSlider.setBounds(8.0 + 8 * 25.0, 145.0, 20.0, 50.0);
+        masterSlider.setBounds(208.0, 145.0, 20.0, 50.0);
         masterSlider.setAdjustValueMatcher(midiIn.createAbsoluteCCValueMatcher(0, MASTER_FADER));
         masterSlider.setBinding(masterTrack.volume());
 
-        Color red = Color.fromRGB(1.0, 0.0, 0.0);
-        Color yellow = Color.fromRGB(1.0, 1.0, 0.0);
-        IntStream.range(0, 8).forEach(idx -> {
-            Track trackCursor = trackBank.getItemAt(idx);
-            trackCursor.arm().markInterested();
-            trackCursor.mute().markInterested();
-            trackCursor.solo().markInterested();
+        final Color red = Color.fromRGB(1.0, 0.0, 0.0);
+        final Color yellow = Color.fromRGB(1.0, 1.0, 0.0);
 
-            OnOffHardwareLight muteButtonLight = hardwareSurface.createOnOffHardwareLight(format("MUTE_BUTTON_LIGHT_%d", idx));
-            muteButtonLight.setOnColor(yellow);
-            muteButtonLight.isOn().setValueSupplier(trackCursor.mute());
-            muteButtonLight.isOn().onUpdateHardware(state -> midiOut.sendMidi(NOTE_ON, MUTE[idx], state ? 127 : 0));
-            HardwareButton muteButton = hardwareSurface.createHardwareButton(format("MUTE_BUTTON_%d", idx));
+        IntStream.range(0, 8).forEach(idx -> {
+            final Track track = trackBank.getItemAt(idx);
+            track.arm().markInterested();
+            track.mute().markInterested();
+            track.solo().markInterested();
+
+            final OnOffHardwareLight muteLight = hardwareSurface.createOnOffHardwareLight(
+                    format("MUTE_BUTTON_LIGHT_%d", idx));
+            muteLight.setOnColor(yellow);
+            muteLight.isOn().setValueSupplier(track.mute());
+            muteLight.isOn().onUpdateHardware(state -> midiOut.sendMidi(NOTE_ON, MUTE[idx], state ? 127 : 0));
+
+            final HardwareButton muteButton = hardwareSurface.createHardwareButton(
+                    format("MUTE_BUTTON_%d", idx));
             muteButton.setLabel("MUTE");
             muteButton.setBounds(14.0 + idx * 25.0, 116.0, 10.0, 5.0);
-            muteButton.setBackgroundLight(muteButtonLight);
+            muteButton.setBackgroundLight(muteLight);
             muteButton.pressedAction().setActionMatcher(midiIn.createNoteOnActionMatcher(0, MUTE[idx]));
-            muteButton.pressedAction().setBinding(trackCursor.mute().toggleAction());
+            muteButton.pressedAction().setBinding(track.mute().toggleAction());
 
-            OnOffHardwareLight soloButtonLight = hardwareSurface.createOnOffHardwareLight(format("SOLO_BUTTON_LIGHT_%d", idx));
-            soloButtonLight.setOnColor(yellow);
-            soloButtonLight.isOn().setValueSupplier(trackCursor.solo());
-            soloButtonLight.isOn().onUpdateHardware(state -> midiOut.sendMidi(NOTE_ON, SOLO[idx], state ? 127 : 0));
-            HardwareButton soloButton = hardwareSurface.createHardwareButton(format("SOLO_BUTTON_%d", idx));
+            final OnOffHardwareLight soloLight = hardwareSurface.createOnOffHardwareLight(
+                    format("SOLO_BUTTON_LIGHT_%d", idx));
+            soloLight.setOnColor(yellow);
+            soloLight.isOn().setValueSupplier(track.solo());
+            soloLight.isOn().onUpdateHardware(state -> midiOut.sendMidi(NOTE_ON, SOLO[idx], state ? 127 : 0));
+
+            // This is a second MIDI layer of the same physical Mute button.
+            final HardwareButton soloButton = hardwareSurface.createHardwareButton(
+                    format("SOLO_BUTTON_%d", idx));
+            soloButton.setLabel("SOLO");
             soloButton.setBounds(14.0 + idx * 25.0, 116.0, 10.0, 5.0);
-            soloButton.setBackgroundLight(soloButtonLight);
+            soloButton.setBackgroundLight(soloLight);
             soloButton.pressedAction().setActionMatcher(midiIn.createNoteOnActionMatcher(0, SOLO[idx]));
-            soloButton.pressedAction().setBinding(trackCursor.solo().toggleAction());
+            soloButton.pressedAction().setBinding(track.solo().toggleAction());
 
-            OnOffHardwareLight recArmButtonLight = hardwareSurface.createOnOffHardwareLight(format("REC-ARM_BUTTON_LIGHT_%d", idx));
-            recArmButtonLight.setOnColor(red);
-            recArmButtonLight.isOn().setValueSupplier(trackCursor.arm());
-            recArmButtonLight.isOn().onUpdateHardware(state -> midiOut.sendMidi(NOTE_ON, REC_ARM[idx], state ? 127 : 0));
-            HardwareButton recArmButton = hardwareSurface.createHardwareButton(format("REC-ARM_BUTTON_%d", idx));
-            recArmButton.setBounds(14.0 + idx * 25.0, 132.0, 10.0, 5.0);
+            final OnOffHardwareLight recArmLight = hardwareSurface.createOnOffHardwareLight(
+                    format("REC-ARM_BUTTON_LIGHT_%d", idx));
+            recArmLight.setOnColor(red);
+            recArmLight.isOn().setValueSupplier(track.arm());
+            recArmLight.isOn().onUpdateHardware(state -> midiOut.sendMidi(NOTE_ON, REC_ARM[idx], state ? 127 : 0));
+
+            final HardwareButton recArmButton = hardwareSurface.createHardwareButton(
+                    format("REC-ARM_BUTTON_%d", idx));
             recArmButton.setLabel("REC ARM");
-            recArmButton.setBackgroundLight(recArmButtonLight);
+            recArmButton.setBounds(14.0 + idx * 25.0, 132.0, 10.0, 5.0);
+            recArmButton.setBackgroundLight(recArmLight);
             recArmButton.pressedAction().setActionMatcher(midiIn.createNoteOnActionMatcher(0, REC_ARM[idx]));
-            recArmButton.pressedAction().setBinding(trackCursor.arm().toggleAction());
+            recArmButton.pressedAction().setBinding(track.arm().toggleAction());
         });
 
-        // This button just sends all the controller settings as MIDI.
-        // Note that this button only has an effect if immediate takeover is set.
-        HardwareButton sendAllButton = hardwareSurface.createHardwareButton("SEND-ALL_BUTTON");
-        sendAllButton.setLabel("SEND ALL");
-        sendAllButton.setBounds(214.0, 25.0, 10.0, 5.0);
-
-        OnOffHardwareLight bankLeftButtonLight = hardwareSurface.createOnOffHardwareLight("BANK-LEFT_LIGHT");
-        bankLeftButtonLight.setOnColor(yellow);
+        final OnOffHardwareLight bankLeftLight = hardwareSurface.createOnOffHardwareLight("BANK-LEFT_LIGHT");
+        bankLeftLight.setOnColor(yellow);
         trackBank.canScrollBackwards().markInterested();
-        bankLeftButtonLight.isOn().setValueSupplier(trackBank.canScrollBackwards());
-        bankLeftButtonLight.isOn().onUpdateHardware(state -> midiOut.sendMidi(NOTE_ON, BANK_LEFT, state ? 127 : 0));
-        HardwareButton bankLeftButton = hardwareSurface.createHardwareButton("BANK-LEFT_BUTTON");
+        bankLeftLight.isOn().setValueSupplier(trackBank.canScrollBackwards());
+        bankLeftLight.isOn().onUpdateHardware(state -> midiOut.sendMidi(NOTE_ON, BANK_LEFT, state ? 127 : 0));
+
+        final HardwareButton bankLeftButton = hardwareSurface.createHardwareButton("BANK-LEFT_BUTTON");
         bankLeftButton.setLabel("BANK LEFT");
-        bankLeftButton.setBounds(214.0, 25.0 + 32.0, 10.0, 5.0);
-        bankLeftButton.setBackgroundLight(bankLeftButtonLight);
+        bankLeftButton.setBounds(214.0, 57.0, 10.0, 5.0);
+        bankLeftButton.setBackgroundLight(bankLeftLight);
         bankLeftButton.pressedAction().setActionMatcher(midiIn.createNoteOnActionMatcher(0, BANK_LEFT));
         bankLeftButton.pressedAction().setBinding(trackBank.scrollPageBackwardsAction());
 
-        OnOffHardwareLight bankRightButtonLight = hardwareSurface.createOnOffHardwareLight("BANK-RIGHT_LIGHT");
-        bankRightButtonLight.setOnColor(yellow);
+        final OnOffHardwareLight bankRightLight = hardwareSurface.createOnOffHardwareLight("BANK-RIGHT_LIGHT");
+        bankRightLight.setOnColor(yellow);
         trackBank.canScrollForwards().markInterested();
-        bankRightButtonLight.isOn().setValueSupplier(trackBank.canScrollForwards());
-        bankRightButtonLight.isOn().onUpdateHardware(state -> midiOut.sendMidi(NOTE_ON, BANK_RIGHT, state ? 127 : 0));
-        HardwareButton bankRightButton = hardwareSurface.createHardwareButton("BANK-RIGHT_BUTTON");
+        bankRightLight.isOn().setValueSupplier(trackBank.canScrollForwards());
+        bankRightLight.isOn().onUpdateHardware(state -> midiOut.sendMidi(NOTE_ON, BANK_RIGHT, state ? 127 : 0));
+
+        final HardwareButton bankRightButton = hardwareSurface.createHardwareButton("BANK-RIGHT_BUTTON");
         bankRightButton.setLabel("BANK RIGHT");
-        bankRightButton.setBounds(214.0, 25.0 + 64.0, 10.0, 5.0);
-        bankRightButton.setBackgroundLight(bankRightButtonLight);
+        bankRightButton.setBounds(214.0, 89.0, 10.0, 5.0);
+        bankRightButton.setBackgroundLight(bankRightLight);
         bankRightButton.pressedAction().setActionMatcher(midiIn.createNoteOnActionMatcher(0, BANK_RIGHT));
         bankRightButton.pressedAction().setBinding(trackBank.scrollPageForwardsAction());
 
-        HardwareButton soloButton = hardwareSurface.createHardwareButton("SOLO_BUTTON");
-        soloButton.setLabel("SOLO");
-        // The solo button does not have an LED light.
-        soloButton.setBounds(214.0, 25.0 + 91.0, 10.0, 5.0);
-        soloButton.pressedAction().setActionMatcher(midiIn.createNoteOnActionMatcher(0, SOLO_MODE));
-        // No need for a binding since the function toggle happens inside the MidiMix.
-
-        host.showPopupNotification("Midimix Initialized");
+        // The physical Solo modifier and Send All button are handled by the
+        // controller itself. Neither emits a host command that Bitwig needs
+        // to bind; Send All simply retransmits the current CC values.
+        host.showPopupNotification("Akai MIDImix initialized");
     }
 
     @Override
     public void exit() {
-        getHost().showPopupNotification("Midimix Exited");
+        hardwareSurface = null;
     }
 
     @Override
     public void flush() {
-        hardwareSurface.updateHardware();
+        if (hardwareSurface != null) {
+            hardwareSurface.updateHardware();
+        }
     }
 }
