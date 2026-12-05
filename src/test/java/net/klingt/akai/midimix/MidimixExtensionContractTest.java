@@ -52,8 +52,6 @@ final class MidimixExtensionContractTest {
         assertEquals(8, MidimixExtension.SOLO.length);
         assertEquals(8, MidimixExtension.REC_ARM.length);
     }
-}
-
 
     @Test
     void sendAllDetectorRequiresCompleteRapidCcSnapshot() {
