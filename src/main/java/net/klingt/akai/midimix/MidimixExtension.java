@@ -189,6 +189,7 @@ public final class MidimixExtension extends ControllerExtension {
         bankLeftButton.isPressed().markInterested();
         bankLeftLight.isOn().setValueSupplier(() -> bankLeftButton.isPressed().get());
         bankLeftButton.pressedAction().setActionMatcher(midiIn.createNoteOnActionMatcher(MIDI_CHANNEL, BANK_LEFT));
+        bankLeftButton.releasedAction().setActionMatcher(midiIn.createNoteOffActionMatcher(MIDI_CHANNEL, BANK_LEFT));
         bankLeftButton.pressedAction().setBinding(trackBank.scrollPageBackwardsAction());
 
         final OnOffHardwareLight bankRightLight = hardwareSurface.createOnOffHardwareLight("BANK-RIGHT_LIGHT");
@@ -203,6 +204,7 @@ public final class MidimixExtension extends ControllerExtension {
         bankRightButton.isPressed().markInterested();
         bankRightLight.isOn().setValueSupplier(() -> bankRightButton.isPressed().get());
         bankRightButton.pressedAction().setActionMatcher(midiIn.createNoteOnActionMatcher(MIDI_CHANNEL, BANK_RIGHT));
+        bankRightButton.releasedAction().setActionMatcher(midiIn.createNoteOffActionMatcher(MIDI_CHANNEL, BANK_RIGHT));
         bankRightButton.pressedAction().setBinding(trackBank.scrollPageForwardsAction());
 
         // Solo remains a hardware-side modifier. Send All CC snapshots flow
