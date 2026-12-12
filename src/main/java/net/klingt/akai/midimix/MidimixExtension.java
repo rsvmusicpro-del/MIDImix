@@ -64,6 +64,18 @@ public final class MidimixExtension extends ControllerExtension {
         super(definition, host);
     }
 
+    static boolean isMuteLedOn(final boolean trackMuted) {
+        return trackMuted != INVERT_MUTE_LED_FEEDBACK;
+    }
+
+    static int ledVelocity(final boolean ledOn) {
+        return ledOn ? LED_ON_VELOCITY : LED_OFF_VELOCITY;
+    }
+
+    private static void sendLedOff(final MidiOut midiOut, final int note) {
+        midiOut.sendMidi(NOTE_ON, note, LED_OFF_VELOCITY);
+    }
+
     @Override
     public void init() {
         final ControllerHost host = getHost();
@@ -136,8 +148,8 @@ public final class MidimixExtension extends ControllerExtension {
             final OnOffHardwareLight muteLight = hardwareSurface.createOnOffHardwareLight(
                     format("MUTE_BUTTON_LIGHT_%d", idx));
             muteLight.setOnColor(yellow);
-            muteLight.isOn().setValueSupplier(() -> track.mute().get() != INVERT_MUTE_LED_FEEDBACK);
-            muteLight.isOn().onUpdateHardware(state -> midiOut.sendMidi(NOTE_ON, MUTE[idx], state ? LED_ON_VELOCITY : LED_OFF_VELOCITY));
+            muteLight.isOn().setValueSupplier(() -> isMuteLedOn(track.mute().get()));
+            muteLight.isOn().onUpdateHardware(state -> midiOut.sendMidi(NOTE_ON, MUTE[idx], ledVelocity(state)));
 
             final HardwareButton muteButton = hardwareSurface.createHardwareButton(
                     format("MUTE_BUTTON_%d", idx));
@@ -151,7 +163,7 @@ public final class MidimixExtension extends ControllerExtension {
                     format("SOLO_BUTTON_LIGHT_%d", idx));
             soloLight.setOnColor(yellow);
             soloLight.isOn().setValueSupplier(track.solo());
-            soloLight.isOn().onUpdateHardware(state -> midiOut.sendMidi(NOTE_ON, SOLO[idx], state ? LED_ON_VELOCITY : LED_OFF_VELOCITY));
+            soloLight.isOn().onUpdateHardware(state -> midiOut.sendMidi(NOTE_ON, SOLO[idx], ledVelocity(state)));
 
             // This is a second MIDI layer of the same physical Mute button.
             final HardwareButton soloButton = hardwareSurface.createHardwareButton(
@@ -166,7 +178,7 @@ public final class MidimixExtension extends ControllerExtension {
                     format("REC-ARM_BUTTON_LIGHT_%d", idx));
             recArmLight.setOnColor(red);
             recArmLight.isOn().setValueSupplier(track.arm());
-            recArmLight.isOn().onUpdateHardware(state -> midiOut.sendMidi(NOTE_ON, REC_ARM[idx], state ? LED_ON_VELOCITY : LED_OFF_VELOCITY));
+            recArmLight.isOn().onUpdateHardware(state -> midiOut.sendMidi(NOTE_ON, REC_ARM[idx], ledVelocity(state)));
 
             final HardwareButton recArmButton = hardwareSurface.createHardwareButton(
                     format("REC-ARM_BUTTON_%d", idx));
@@ -179,8 +191,7 @@ public final class MidimixExtension extends ControllerExtension {
 
         final OnOffHardwareLight bankLeftLight = hardwareSurface.createOnOffHardwareLight("BANK-LEFT_LIGHT");
         bankLeftLight.setOnColor(yellow);
-        trackBank.canScrollBackwards().markInterested();
-        bankLeftLight.isOn().onUpdateHardware(state -> midiOut.sendMidi(NOTE_ON, BANK_LEFT, state ? LED_ON_VELOCITY : LED_OFF_VELOCITY));
+        bankLeftLight.isOn().onUpdateHardware(state -> midiOut.sendMidi(NOTE_ON, BANK_LEFT, ledVelocity(state)));
 
         final HardwareButton bankLeftButton = hardwareSurface.createHardwareButton("BANK-LEFT_BUTTON");
         bankLeftButton.setLabel("BANK LEFT");
@@ -194,8 +205,7 @@ public final class MidimixExtension extends ControllerExtension {
 
         final OnOffHardwareLight bankRightLight = hardwareSurface.createOnOffHardwareLight("BANK-RIGHT_LIGHT");
         bankRightLight.setOnColor(yellow);
-        trackBank.canScrollForwards().markInterested();
-        bankRightLight.isOn().onUpdateHardware(state -> midiOut.sendMidi(NOTE_ON, BANK_RIGHT, state ? LED_ON_VELOCITY : LED_OFF_VELOCITY));
+        bankRightLight.isOn().onUpdateHardware(state -> midiOut.sendMidi(NOTE_ON, BANK_RIGHT, ledVelocity(state)));
 
         final HardwareButton bankRightButton = hardwareSurface.createHardwareButton("BANK-RIGHT_BUTTON");
         bankRightButton.setLabel("BANK RIGHT");
@@ -207,13 +217,26 @@ public final class MidimixExtension extends ControllerExtension {
         bankRightButton.releasedAction().setActionMatcher(midiIn.createNoteOffActionMatcher(MIDI_CHANNEL, BANK_RIGHT));
         bankRightButton.pressedAction().setBinding(trackBank.scrollPageForwardsAction());
 
-        // Solo remains a hardware-side modifier. Send All CC snapshots flow
-        // through the normal absolute matchers; no synthetic button event is needed.
+        // The hardware Solo key is a modifier; Mute controls emit the alternate SOLO notes.
         host.showPopupNotification("Akai MIDImix initialized");
     }
 
     @Override
     public void exit() {
+        // Explicitly clear every feedback LED so a stopped/reloaded extension
+        // cannot leave the controller showing stale track or bank states.
+        final MidiOut midiOut = getHost().getMidiOutPort(0);
+        for (final int note : MUTE) {
+            sendLedOff(midiOut, note);
+        }
+        for (final int note : SOLO) {
+            sendLedOff(midiOut, note);
+        }
+        for (final int note : REC_ARM) {
+            sendLedOff(midiOut, note);
+        }
+        sendLedOff(midiOut, BANK_LEFT);
+        sendLedOff(midiOut, BANK_RIGHT);
         hardwareSurface = null;
     }
 
