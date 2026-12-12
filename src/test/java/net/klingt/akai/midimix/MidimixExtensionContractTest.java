@@ -82,4 +82,15 @@ final class MidimixExtensionContractTest {
         assertEquals(26, MidimixExtension.BANK_RIGHT);
     }
 
+    @Test
+    void ledFeedbackUsesTheFactoryNoteOnVelocityProtocol() {
+        assertEquals(127, MidimixExtension.LED_ON_VELOCITY);
+        assertEquals(0, MidimixExtension.LED_OFF_VELOCITY);
+        assertArrayEquals(new int[]{1, 4, 7, 10, 13, 16, 19, 22}, MidimixExtension.MUTE);
+        assertArrayEquals(new int[]{2, 5, 8, 11, 14, 17, 20, 23}, MidimixExtension.SOLO);
+        assertArrayEquals(new int[]{3, 6, 9, 12, 15, 18, 21, 24}, MidimixExtension.REC_ARM);
+        assertEquals(25, MidimixExtension.BANK_LEFT);
+        assertEquals(26, MidimixExtension.BANK_RIGHT);
+    }
+
 }
