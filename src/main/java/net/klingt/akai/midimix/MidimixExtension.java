@@ -29,6 +29,9 @@ import static java.lang.String.format;
  */
 public final class MidimixExtension extends ControllerExtension {
 
+    // Factory preset uses MIDI channel 1 (zero-based channel index in Bitwig API).
+    static final int MIDI_CHANNEL = 0;
+
     // Physical encoder rows: preserve row 0 as the dedicated Remote Controls bank.
     static final int REMOTE_CONTROLS_ROW = 0;
     static final int SEND_ROW = 1;
@@ -46,6 +49,8 @@ public final class MidimixExtension extends ControllerExtension {
     static final int[] REC_ARM = new int[]{3, 6, 9, 12, 15, 18, 21, 24};
     static final int BANK_LEFT = 25;
     static final int BANK_RIGHT = 26;
+    // The physical Solo key is a hardware modifier; while held, Mute keys emit SOLO notes.
+    static final int SOLO_MODIFIER = 27;
 
     // MIDImix LED feedback protocol: Note On, velocity 127 = on, 0 = off.
     static final int LED_ON_VELOCITY = 127;
@@ -83,7 +88,7 @@ public final class MidimixExtension extends ControllerExtension {
                 final AbsoluteHardwareKnob knob = hardwareSurface.createAbsoluteHardwareKnob(
                         format("KNOB_%d_%d", row, col));
                 knob.setBounds(xOff + col * xDist, yOff + row * yDist, 12.0, 12.0);
-                knob.setAdjustValueMatcher(midiIn.createAbsoluteCCValueMatcher(0, KNOBS[row][col]));
+                knob.setAdjustValueMatcher(midiIn.createAbsoluteCCValueMatcher(MIDI_CHANNEL, KNOBS[row][col]));
 
                 if (row == REMOTE_CONTROLS_ROW) {
                     // Keep the entire first row dedicated to device Remote Controls.
@@ -137,7 +142,7 @@ public final class MidimixExtension extends ControllerExtension {
             muteButton.setLabel("MUTE");
             muteButton.setBounds(14.0 + idx * 25.0, 116.0, 10.0, 5.0);
             muteButton.setBackgroundLight(muteLight);
-            muteButton.pressedAction().setActionMatcher(midiIn.createNoteOnActionMatcher(0, MUTE[idx]));
+            muteButton.pressedAction().setActionMatcher(midiIn.createNoteOnActionMatcher(MIDI_CHANNEL, MUTE[idx]));
             muteButton.pressedAction().setBinding(track.mute().toggleAction());
 
             final OnOffHardwareLight soloLight = hardwareSurface.createOnOffHardwareLight(
