@@ -31,11 +31,11 @@ final class MidimixExtensionContractTest {
                 IntStream.concat(Arrays.stream(MidimixExtension.MUTE),
                         Arrays.stream(MidimixExtension.SOLO)),
                 IntStream.concat(Arrays.stream(MidimixExtension.REC_ARM),
-                        IntStream.of(MidimixExtension.BANK_LEFT, MidimixExtension.BANK_RIGHT)))
+                        IntStream.of(MidimixExtension.BANK_LEFT, MidimixExtension.BANK_RIGHT, MidimixExtension.SOLO_MODIFIER)))
                 .toArray();
         final Set<Integer> unique = new HashSet<>();
         Arrays.stream(assigned).forEach(unique::add);
-        assertEquals(26, assigned.length);
+        assertEquals(27, assigned.length);
         assertEquals(assigned.length, unique.size());
         assertTrue(Arrays.stream(assigned).allMatch(note -> note >= 0 && note <= 127));
     }
@@ -80,10 +80,12 @@ final class MidimixExtensionContractTest {
                 MidimixExtension.REC_ARM);
         assertEquals(25, MidimixExtension.BANK_LEFT);
         assertEquals(26, MidimixExtension.BANK_RIGHT);
+        assertEquals(27, MidimixExtension.SOLO_MODIFIER);
     }
 
     @Test
     void ledFeedbackUsesTheFactoryNoteOnVelocityProtocol() {
+        assertEquals(0, MidimixExtension.MIDI_CHANNEL);
         assertEquals(127, MidimixExtension.LED_ON_VELOCITY);
         assertEquals(0, MidimixExtension.LED_OFF_VELOCITY);
         assertArrayEquals(new int[]{1, 4, 7, 10, 13, 16, 19, 22}, MidimixExtension.MUTE);
