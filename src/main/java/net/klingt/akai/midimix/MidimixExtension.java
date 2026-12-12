@@ -112,14 +112,14 @@ public final class MidimixExtension extends ControllerExtension {
             final HardwareSlider slider = hardwareSurface.createHardwareSlider(format("SLIDER_%d", idx));
             slider.setLabel(Integer.toString(idx + 1));
             slider.setBounds(8.0 + idx * 25.0, 145.0, 20.0, 50.0);
-            slider.setAdjustValueMatcher(midiIn.createAbsoluteCCValueMatcher(0, FADERS[idx]));
+            slider.setAdjustValueMatcher(midiIn.createAbsoluteCCValueMatcher(MIDI_CHANNEL, FADERS[idx]));
             slider.setBinding(trackBank.getItemAt(idx).volume());
         });
 
         final HardwareSlider masterSlider = hardwareSurface.createHardwareSlider("MASTER_SLIDER");
         masterSlider.setLabel("MASTER");
         masterSlider.setBounds(208.0, 145.0, 20.0, 50.0);
-        masterSlider.setAdjustValueMatcher(midiIn.createAbsoluteCCValueMatcher(0, MASTER_FADER));
+        masterSlider.setAdjustValueMatcher(midiIn.createAbsoluteCCValueMatcher(MIDI_CHANNEL, MASTER_FADER));
         masterSlider.setBinding(masterTrack.volume());
 
         final Color red = Color.fromRGB(1.0, 0.0, 0.0);
@@ -157,7 +157,7 @@ public final class MidimixExtension extends ControllerExtension {
             soloButton.setLabel("SOLO");
             soloButton.setBounds(14.0 + idx * 25.0, 116.0, 10.0, 5.0);
             soloButton.setBackgroundLight(soloLight);
-            soloButton.pressedAction().setActionMatcher(midiIn.createNoteOnActionMatcher(0, SOLO[idx]));
+            soloButton.pressedAction().setActionMatcher(midiIn.createNoteOnActionMatcher(MIDI_CHANNEL, SOLO[idx]));
             soloButton.pressedAction().setBinding(track.solo().toggleAction());
 
             final OnOffHardwareLight recArmLight = hardwareSurface.createOnOffHardwareLight(
@@ -171,7 +171,7 @@ public final class MidimixExtension extends ControllerExtension {
             recArmButton.setLabel("REC ARM");
             recArmButton.setBounds(14.0 + idx * 25.0, 132.0, 10.0, 5.0);
             recArmButton.setBackgroundLight(recArmLight);
-            recArmButton.pressedAction().setActionMatcher(midiIn.createNoteOnActionMatcher(0, REC_ARM[idx]));
+            recArmButton.pressedAction().setActionMatcher(midiIn.createNoteOnActionMatcher(MIDI_CHANNEL, REC_ARM[idx]));
             recArmButton.pressedAction().setBinding(track.arm().toggleAction());
         });
 
@@ -185,7 +185,7 @@ public final class MidimixExtension extends ControllerExtension {
         bankLeftButton.setLabel("BANK LEFT");
         bankLeftButton.setBounds(214.0, 57.0, 10.0, 5.0);
         bankLeftButton.setBackgroundLight(bankLeftLight);
-        bankLeftButton.pressedAction().setActionMatcher(midiIn.createNoteOnActionMatcher(0, BANK_LEFT));
+        bankLeftButton.pressedAction().setActionMatcher(midiIn.createNoteOnActionMatcher(MIDI_CHANNEL, BANK_LEFT));
         bankLeftButton.pressedAction().setBinding(trackBank.scrollPageBackwardsAction());
 
         final OnOffHardwareLight bankRightLight = hardwareSurface.createOnOffHardwareLight("BANK-RIGHT_LIGHT");
@@ -198,7 +198,7 @@ public final class MidimixExtension extends ControllerExtension {
         bankRightButton.setLabel("BANK RIGHT");
         bankRightButton.setBounds(214.0, 89.0, 10.0, 5.0);
         bankRightButton.setBackgroundLight(bankRightLight);
-        bankRightButton.pressedAction().setActionMatcher(midiIn.createNoteOnActionMatcher(0, BANK_RIGHT));
+        bankRightButton.pressedAction().setActionMatcher(midiIn.createNoteOnActionMatcher(MIDI_CHANNEL, BANK_RIGHT));
         bankRightButton.pressedAction().setBinding(trackBank.scrollPageForwardsAction());
 
         // Solo remains a hardware-side modifier. Send All CC snapshots flow
