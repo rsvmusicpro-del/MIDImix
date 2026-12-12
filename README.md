@@ -9,7 +9,7 @@ Extension Java pour le contrôleur Akai MIDImix, développée à partir du mappi
 - API minimale déclarée à Bitwig : **17**.
 - Bytecode Java : **12** (classe majeure 56), compilation avec Temurin Java 17.
 - Entrées/sorties MIDI : un port MIDI In et un port MIDI Out.
-- Version de cette révision : **1.0.5**.
+- Version de cette révision : **1.0.6**.
 
 L'extension est compilée contre l'API 17 et déclare l'API 17 comme minimum requis. La compilation confirme la disponibilité des contrats API utilisés ; le chargement effectif doit néanmoins être confirmé dans Bitwig Studio 4.3.10 sur la machine cible.
 
@@ -20,11 +20,12 @@ L'extension est compilée contre l'API 17 et déclare l'API 17 comme minimum req
 - Rangée supérieure de potentiomètres : 8 paramètres Remote Controls du périphérique sélectionné (conservée dédiée).
 - Rangée centrale : Send 1 des huit pistes.
 - Rangée inférieure : panoramique (Pan) des huit pistes.
-- Boutons Mute : bascule Mute.
-- Maintenir le bouton physique Solo et appuyer sur Mute : bascule Solo. Les deux couches logicielles partagent volontairement la position physique des boutons Mute.
+- Boutons Mute : bascule Mute (notes 1, 4, 7…22).
+- Maintenir le bouton physique Solo (note 27, modificateur matériel sans LED) et appuyer sur Mute : bascule Solo via les notes alternatives 2, 5, 8…23. Les deux couches logicielles partagent volontairement la position physique des boutons Mute.
 - Boutons Rec Arm : bascule d'armement.
 - Bank Left / Bank Right : déplacement par pages de huit pistes.
-- LEDs : Mute/Solo jaunes, Rec Arm rouge, navigation jaune ; retour MIDI allumé = Note On vélocité 127, éteint = vélocité 0.
+- LEDs : Mute/Solo jaunes, Rec Arm rouge ; retour Mute inversé (LED allumée lorsque la piste n'est pas muette), Solo et Rec Arm selon leur état ; les LED Bank ne s'allument que pendant l'appui. Retour MIDI allumé = Note On vélocité 127, éteint = vélocité 0. Le preset d'usine utilise le canal MIDI 1 (index 0 dans l'API Bitwig).
+- À l'arrêt ou au rechargement de l'extension, un message d'extinction est envoyé à chaque LED Mute, Solo, Rec Arm et Bank pour éviter de conserver un affichage périmé.
 
 **Compromis de mapping :** la rangée supérieure reste exclusivement affectée aux Remote Controls comme demandé. La rangée centrale conserve Send 1 et la rangée inférieure est affectée au Pan ; Send 2 n'a donc plus de commande physique dédiée. Le MIDImix ne fournit que 24 encodeurs et aucun encodeur supplémentaire libre.
 
@@ -42,7 +43,7 @@ Le workflow GitHub Actions utilise un runner macOS et Temurin Java 17. Il exécu
 
 ## Vérification matérielle encore requise
 
-La CI valide le build et la structure du paquet, pas le matériel physique. Sur le MIDImix réel, vérifier les ports nommés `MIDI Mix`, les 24 potentiomètres (Remote Controls, Send 1 et Pan), les 9 faders, les trois rangées de boutons, le maintien Solo, les deux banques, ainsi que l'allumage/extinction des LEDs. Tester également une reconnexion USB et des pressions rapides répétées. La CI seule ne peut pas certifier ces essais.
+La CI valide le build et la structure du paquet, pas le matériel physique. Sur le MIDImix réel, vérifier les ports nommés `MIDI Mix`, les 24 potentiomètres (Remote Controls, Send 1 et Pan), les 9 faders, les trois rangées de boutons, le maintien Solo, les deux banques, ainsi que l'allumage/extinction des LEDs. Tester également une reconnexion USB, l'arrêt/rechargement de l'extension et des pressions rapides répétées. La CI seule ne peut pas certifier ces essais.
 
 ## Attribution et licence
 
