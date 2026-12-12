@@ -180,7 +180,6 @@ public final class MidimixExtension extends ControllerExtension {
         final OnOffHardwareLight bankLeftLight = hardwareSurface.createOnOffHardwareLight("BANK-LEFT_LIGHT");
         bankLeftLight.setOnColor(yellow);
         trackBank.canScrollBackwards().markInterested();
-        bankLeftLight.isOn().setValueSupplier(() -> bankLeftButton.isPressed().get());
         bankLeftLight.isOn().onUpdateHardware(state -> midiOut.sendMidi(NOTE_ON, BANK_LEFT, state ? LED_ON_VELOCITY : LED_OFF_VELOCITY));
 
         final HardwareButton bankLeftButton = hardwareSurface.createHardwareButton("BANK-LEFT_BUTTON");
@@ -188,13 +187,13 @@ public final class MidimixExtension extends ControllerExtension {
         bankLeftButton.setBounds(214.0, 57.0, 10.0, 5.0);
         bankLeftButton.setBackgroundLight(bankLeftLight);
         bankLeftButton.isPressed().markInterested();
+        bankLeftLight.isOn().setValueSupplier(() -> bankLeftButton.isPressed().get());
         bankLeftButton.pressedAction().setActionMatcher(midiIn.createNoteOnActionMatcher(MIDI_CHANNEL, BANK_LEFT));
         bankLeftButton.pressedAction().setBinding(trackBank.scrollPageBackwardsAction());
 
         final OnOffHardwareLight bankRightLight = hardwareSurface.createOnOffHardwareLight("BANK-RIGHT_LIGHT");
         bankRightLight.setOnColor(yellow);
         trackBank.canScrollForwards().markInterested();
-        bankRightLight.isOn().setValueSupplier(() -> bankRightButton.isPressed().get());
         bankRightLight.isOn().onUpdateHardware(state -> midiOut.sendMidi(NOTE_ON, BANK_RIGHT, state ? LED_ON_VELOCITY : LED_OFF_VELOCITY));
 
         final HardwareButton bankRightButton = hardwareSurface.createHardwareButton("BANK-RIGHT_BUTTON");
@@ -202,6 +201,7 @@ public final class MidimixExtension extends ControllerExtension {
         bankRightButton.setBounds(214.0, 89.0, 10.0, 5.0);
         bankRightButton.setBackgroundLight(bankRightLight);
         bankRightButton.isPressed().markInterested();
+        bankRightLight.isOn().setValueSupplier(() -> bankRightButton.isPressed().get());
         bankRightButton.pressedAction().setActionMatcher(midiIn.createNoteOnActionMatcher(MIDI_CHANNEL, BANK_RIGHT));
         bankRightButton.pressedAction().setBinding(trackBank.scrollPageForwardsAction());
 
