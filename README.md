@@ -20,11 +20,11 @@ L'extension est compilée contre l'API 17 et déclare l'API 17 comme minimum req
 - Rangée supérieure de potentiomètres : 8 paramètres Remote Controls du périphérique sélectionné (conservée dédiée).
 - Rangée centrale : Send 1 des huit pistes.
 - Rangée inférieure : panoramique (Pan) des huit pistes.
-- Boutons Mute : bascule Mute.
-- Maintenir le bouton physique Solo et appuyer sur Mute : bascule Solo. Les deux couches logicielles partagent volontairement la position physique des boutons Mute.
+- Boutons Mute : bascule Mute (notes 1, 4, 7…22).
+- Maintenir le bouton physique Solo (note 27, modificateur matériel sans LED) et appuyer sur Mute : bascule Solo via les notes alternatives 2, 5, 8…23. Les deux couches logicielles partagent volontairement la position physique des boutons Mute.
 - Boutons Rec Arm : bascule d'armement.
 - Bank Left / Bank Right : déplacement par pages de huit pistes.
-- LEDs : Mute/Solo jaunes, Rec Arm rouge, navigation jaune ; retour MIDI allumé = Note On vélocité 127, éteint = vélocité 0.
+- LEDs : Mute/Solo jaunes, Rec Arm rouge, navigation jaune ; retour MIDI allumé = Note On vélocité 127, éteint = vélocité 0. Le preset d'usine utilise le canal MIDI 1 (index 0 dans l'API Bitwig).
 
 **Compromis de mapping :** la rangée supérieure reste exclusivement affectée aux Remote Controls comme demandé. La rangée centrale conserve Send 1 et la rangée inférieure est affectée au Pan ; Send 2 n'a donc plus de commande physique dédiée. Le MIDImix ne fournit que 24 encodeurs et aucun encodeur supplémentaire libre.
 
