@@ -24,7 +24,7 @@ L'extension est compilée contre l'API 17 et déclare l'API 17 comme minimum req
 - Maintenir le bouton physique Solo (note 27, modificateur matériel sans LED) et appuyer sur Mute : bascule Solo via les notes alternatives 2, 5, 8…23. Les deux couches logicielles partagent volontairement la position physique des boutons Mute.
 - Boutons Rec Arm : bascule d'armement.
 - Bank Left / Bank Right : déplacement par pages de huit pistes.
-- LEDs : Mute/Solo jaunes, Rec Arm rouge, navigation jaune ; retour MIDI allumé = Note On vélocité 127, éteint = vélocité 0. Le preset d'usine utilise le canal MIDI 1 (index 0 dans l'API Bitwig).
+- LEDs : Mute/Solo jaunes, Rec Arm rouge ; retour Mute inversé (LED allumée lorsque la piste n'est pas muette), Solo et Rec Arm selon leur état ; les LED Bank ne s'allument que pendant l'appui, comme dans le script Ableton. Retour MIDI allumé = Note On vélocité 127, éteint = vélocité 0. Le preset d'usine utilise le canal MIDI 1 (index 0 dans l'API Bitwig).
 
 **Compromis de mapping :** la rangée supérieure reste exclusivement affectée aux Remote Controls comme demandé. La rangée centrale conserve Send 1 et la rangée inférieure est affectée au Pan ; Send 2 n'a donc plus de commande physique dédiée. Le MIDImix ne fournit que 24 encodeurs et aucun encodeur supplémentaire libre.
 
