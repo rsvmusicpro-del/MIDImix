@@ -29,6 +29,11 @@ import static java.lang.String.format;
  */
 public final class MidimixExtension extends ControllerExtension {
 
+    // Physical encoder rows: preserve row 0 as the dedicated Remote Controls bank.
+    static final int REMOTE_CONTROLS_ROW = 0;
+    static final int SEND_ROW = 1;
+    static final int PAN_ROW = 2;
+
     static final int[][] KNOBS = new int[][]{
             {16, 20, 24, 28, 46, 50, 54, 58},
             {17, 21, 25, 29, 47, 51, 55, 59},
@@ -76,12 +81,12 @@ public final class MidimixExtension extends ControllerExtension {
                 knob.setBounds(xOff + col * xDist, yOff + row * yDist, 12.0, 12.0);
                 knob.setAdjustValueMatcher(midiIn.createAbsoluteCCValueMatcher(0, KNOBS[row][col]));
 
-                if (row == 0) {
+                if (row == REMOTE_CONTROLS_ROW) {
                     // Keep the entire first row dedicated to device Remote Controls.
                     knob.setBinding(remoteControlsPage.getParameter(col).value());
                 } else {
                     final Track track = trackBank.getItemAt(col);
-                    if (row == 1) {
+                    if (row == SEND_ROW) {
                         // Middle row: first send, matching the conventional Live mixer role.
                         final Send send = track.sendBank().getItemAt(0);
                         knob.setBinding(send.value());
