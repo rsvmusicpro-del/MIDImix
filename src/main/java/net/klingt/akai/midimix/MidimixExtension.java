@@ -144,7 +144,7 @@ public final class MidimixExtension extends ControllerExtension {
                     format("SOLO_BUTTON_LIGHT_%d", idx));
             soloLight.setOnColor(yellow);
             soloLight.isOn().setValueSupplier(track.solo());
-            soloLight.isOn().onUpdateHardware(state -> midiOut.sendMidi(NOTE_ON, SOLO[idx], state ? 127 : 0));
+            soloLight.isOn().onUpdateHardware(state -> midiOut.sendMidi(NOTE_ON, SOLO[idx], state ? LED_ON_VELOCITY : LED_OFF_VELOCITY));
 
             // This is a second MIDI layer of the same physical Mute button.
             final HardwareButton soloButton = hardwareSurface.createHardwareButton(
@@ -159,7 +159,7 @@ public final class MidimixExtension extends ControllerExtension {
                     format("REC-ARM_BUTTON_LIGHT_%d", idx));
             recArmLight.setOnColor(red);
             recArmLight.isOn().setValueSupplier(track.arm());
-            recArmLight.isOn().onUpdateHardware(state -> midiOut.sendMidi(NOTE_ON, REC_ARM[idx], state ? 127 : 0));
+            recArmLight.isOn().onUpdateHardware(state -> midiOut.sendMidi(NOTE_ON, REC_ARM[idx], state ? LED_ON_VELOCITY : LED_OFF_VELOCITY));
 
             final HardwareButton recArmButton = hardwareSurface.createHardwareButton(
                     format("REC-ARM_BUTTON_%d", idx));
@@ -174,7 +174,7 @@ public final class MidimixExtension extends ControllerExtension {
         bankLeftLight.setOnColor(yellow);
         trackBank.canScrollBackwards().markInterested();
         bankLeftLight.isOn().setValueSupplier(trackBank.canScrollBackwards());
-        bankLeftLight.isOn().onUpdateHardware(state -> midiOut.sendMidi(NOTE_ON, BANK_LEFT, state ? 127 : 0));
+        bankLeftLight.isOn().onUpdateHardware(state -> midiOut.sendMidi(NOTE_ON, BANK_LEFT, state ? LED_ON_VELOCITY : LED_OFF_VELOCITY));
 
         final HardwareButton bankLeftButton = hardwareSurface.createHardwareButton("BANK-LEFT_BUTTON");
         bankLeftButton.setLabel("BANK LEFT");
@@ -187,7 +187,7 @@ public final class MidimixExtension extends ControllerExtension {
         bankRightLight.setOnColor(yellow);
         trackBank.canScrollForwards().markInterested();
         bankRightLight.isOn().setValueSupplier(trackBank.canScrollForwards());
-        bankRightLight.isOn().onUpdateHardware(state -> midiOut.sendMidi(NOTE_ON, BANK_RIGHT, state ? 127 : 0));
+        bankRightLight.isOn().onUpdateHardware(state -> midiOut.sendMidi(NOTE_ON, BANK_RIGHT, state ? LED_ON_VELOCITY : LED_OFF_VELOCITY));
 
         final HardwareButton bankRightButton = hardwareSurface.createHardwareButton("BANK-RIGHT_BUTTON");
         bankRightButton.setLabel("BANK RIGHT");
