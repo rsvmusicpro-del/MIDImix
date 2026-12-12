@@ -50,7 +50,6 @@ final class MidimixExtensionContractTest {
         assertEquals(8, MidimixExtension.REC_ARM.length);
     }
 
-
     @Test
     void encoderRowsKeepTheirDedicatedMusicalRoles() {
         assertEquals(0, MidimixExtension.REMOTE_CONTROLS_ROW);
@@ -96,4 +95,15 @@ final class MidimixExtensionContractTest {
         assertEquals(26, MidimixExtension.BANK_RIGHT);
     }
 
+    @Test
+    void muteLedFeedbackIsTheInverseOfTheTrackMuteState() {
+        assertTrue(MidimixExtension.isMuteLedOn(false));
+        assertFalse(MidimixExtension.isMuteLedOn(true));
+    }
+
+    @Test
+    void ledVelocityIsSevenBitAndMatchesTheHardwareProtocol() {
+        assertEquals(127, MidimixExtension.ledVelocity(true));
+        assertEquals(0, MidimixExtension.ledVelocity(false));
+    }
 }
