@@ -55,6 +55,8 @@ public final class MidimixExtension extends ControllerExtension {
     // MIDImix LED feedback protocol: Note On, velocity 127 = on, 0 = off.
     static final int LED_ON_VELOCITY = 127;
     static final int LED_OFF_VELOCITY = 0;
+    // Ableton's factory MIDImix script explicitly inverts Mute LED feedback.
+    static final boolean INVERT_MUTE_LED_FEEDBACK = true;
 
     private HardwareSurface hardwareSurface;
 
@@ -134,7 +136,7 @@ public final class MidimixExtension extends ControllerExtension {
             final OnOffHardwareLight muteLight = hardwareSurface.createOnOffHardwareLight(
                     format("MUTE_BUTTON_LIGHT_%d", idx));
             muteLight.setOnColor(yellow);
-            muteLight.isOn().setValueSupplier(track.mute());
+            muteLight.isOn().setValueSupplier(() -> track.mute().get() != INVERT_MUTE_LED_FEEDBACK);
             muteLight.isOn().onUpdateHardware(state -> midiOut.sendMidi(NOTE_ON, MUTE[idx], state ? LED_ON_VELOCITY : LED_OFF_VELOCITY));
 
             final HardwareButton muteButton = hardwareSurface.createHardwareButton(
@@ -178,26 +180,28 @@ public final class MidimixExtension extends ControllerExtension {
         final OnOffHardwareLight bankLeftLight = hardwareSurface.createOnOffHardwareLight("BANK-LEFT_LIGHT");
         bankLeftLight.setOnColor(yellow);
         trackBank.canScrollBackwards().markInterested();
-        bankLeftLight.isOn().setValueSupplier(trackBank.canScrollBackwards());
+        bankLeftLight.isOn().setValueSupplier(() -> bankLeftButton.isPressed().get());
         bankLeftLight.isOn().onUpdateHardware(state -> midiOut.sendMidi(NOTE_ON, BANK_LEFT, state ? LED_ON_VELOCITY : LED_OFF_VELOCITY));
 
         final HardwareButton bankLeftButton = hardwareSurface.createHardwareButton("BANK-LEFT_BUTTON");
         bankLeftButton.setLabel("BANK LEFT");
         bankLeftButton.setBounds(214.0, 57.0, 10.0, 5.0);
         bankLeftButton.setBackgroundLight(bankLeftLight);
+        bankLeftButton.isPressed().markInterested();
         bankLeftButton.pressedAction().setActionMatcher(midiIn.createNoteOnActionMatcher(MIDI_CHANNEL, BANK_LEFT));
         bankLeftButton.pressedAction().setBinding(trackBank.scrollPageBackwardsAction());
 
         final OnOffHardwareLight bankRightLight = hardwareSurface.createOnOffHardwareLight("BANK-RIGHT_LIGHT");
         bankRightLight.setOnColor(yellow);
         trackBank.canScrollForwards().markInterested();
-        bankRightLight.isOn().setValueSupplier(trackBank.canScrollForwards());
+        bankRightLight.isOn().setValueSupplier(() -> bankRightButton.isPressed().get());
         bankRightLight.isOn().onUpdateHardware(state -> midiOut.sendMidi(NOTE_ON, BANK_RIGHT, state ? LED_ON_VELOCITY : LED_OFF_VELOCITY));
 
         final HardwareButton bankRightButton = hardwareSurface.createHardwareButton("BANK-RIGHT_BUTTON");
         bankRightButton.setLabel("BANK RIGHT");
         bankRightButton.setBounds(214.0, 89.0, 10.0, 5.0);
         bankRightButton.setBackgroundLight(bankRightLight);
+        bankRightButton.isPressed().markInterested();
         bankRightButton.pressedAction().setActionMatcher(midiIn.createNoteOnActionMatcher(MIDI_CHANNEL, BANK_RIGHT));
         bankRightButton.pressedAction().setBinding(trackBank.scrollPageForwardsAction());
 
