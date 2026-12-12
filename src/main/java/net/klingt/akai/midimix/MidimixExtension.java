@@ -47,6 +47,10 @@ public final class MidimixExtension extends ControllerExtension {
     static final int BANK_LEFT = 25;
     static final int BANK_RIGHT = 26;
 
+    // MIDImix LED feedback protocol: Note On, velocity 127 = on, 0 = off.
+    static final int LED_ON_VELOCITY = 127;
+    static final int LED_OFF_VELOCITY = 0;
+
     private HardwareSurface hardwareSurface;
 
     protected MidimixExtension(final MidimixExtensionDefinition definition, final ControllerHost host) {
@@ -126,7 +130,7 @@ public final class MidimixExtension extends ControllerExtension {
                     format("MUTE_BUTTON_LIGHT_%d", idx));
             muteLight.setOnColor(yellow);
             muteLight.isOn().setValueSupplier(track.mute());
-            muteLight.isOn().onUpdateHardware(state -> midiOut.sendMidi(NOTE_ON, MUTE[idx], state ? 127 : 0));
+            muteLight.isOn().onUpdateHardware(state -> midiOut.sendMidi(NOTE_ON, MUTE[idx], state ? LED_ON_VELOCITY : LED_OFF_VELOCITY));
 
             final HardwareButton muteButton = hardwareSurface.createHardwareButton(
                     format("MUTE_BUTTON_%d", idx));
